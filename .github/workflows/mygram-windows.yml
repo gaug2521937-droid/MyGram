@@ -1,0 +1,276 @@
+# MyGram — portable Windows x64 build (AyuGramDesktop fork).
+# Основано на официальном workflow tdesktop v7.2.9 (prepare.py у AyuGram 7.2.9 идентичен).
+#
+# Запуск: вкладка Actions -> "MyGram Windows" -> Run workflow.
+# Первый раз библиотеки (Qt, ffmpeg, WebRTC...) собираются несколько часов; если не
+# укладывается в лимит GitHub (6 ч), прогресс сохраняется в кэш и workflow сам
+# перезапускает себя (до 6 попыток). Следующие сборки — ~2-3 часа, только сам MyGram.
+
+name: MyGram Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      qt6:
+        description: "Собрать на Qt 6 (по умолчанию Qt 5.15 — как у AyuGram x64, поддерживает Windows 7)"
+        type: boolean
+        default: false
+      disable_autoupdate:
+        description: "Отключить автообновление (рекомендуется: иначе клиент предложит обновиться до AyuGram)"
+        type: boolean
+        default: true
+      attempt:
+        description: "Служебное: номер попытки в цепочке автоперезапуска"
+        type: string
+        default: "1"
+
+concurrency:
+  group: mygram-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write   # чтобы workflow мог перезапустить сам себя
+
+env:
+  MAX_ATTEMPTS: 6
+  QT_VARIANT: ${{ inputs.qt6 && 'qt6' || 'qt5' }}
+  QT_ARG: ${{ inputs.qt6 && 'qt6' || '' }}
+  PREPARE_PATH: "Telegram/build/prepare/prepare.py"
+
+jobs:
+  windows:
+    name: MyGram.exe (x64, portable)
+    runs-on: windows-latest
+    timeout-minutes: 355
+
+    defaults:
+      run:
+        shell: cmd
+
+    steps:
+      - name: Check API keys.
+        id: keys
+        shell: bash
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+        run: |
+          echo "JOB_START=$(date +%s)" >> $GITHUB_ENV
+          OK=yes
+          if [ -z "$TG_API_ID" ] || [ -z "$TG_API_HASH" ]; then
+            echo "::warning title=Нет ключей API::Секреты TG_API_ID/TG_API_HASH не заданы. Библиотеки соберутся и закэшируются, сам MyGram.exe — после добавления секретов."
+            OK=no
+          elif ! [[ "$TG_API_ID" =~ ^[0-9]+$ ]] || ! [[ "$TG_API_HASH" =~ ^[0-9a-f]{32}$ ]]; then
+            echo "::error title=Неверный формат ключей::TG_API_ID — только цифры, TG_API_HASH — 32 символа 0-9a-f"
+            OK=no
+          elif [ "$TG_API_ID" = "2040" ] || [ "$TG_API_ID" = "17349" ]; then
+            echo "::error title=Чужие ключи::Это ключи официального Telegram Desktop / тестовые. Нужны свои с my.telegram.org"
+            OK=no
+          fi
+          echo "ok=$OK" >> $GITHUB_OUTPUT
+
+      - name: Free disk space.
+        shell: pwsh
+        run: |
+          $before = (Get-PSDrive C).Free / 1GB
+          Get-Service docker -ErrorAction SilentlyContinue | Stop-Service -ErrorAction SilentlyContinue
+          Remove-Item "C:\Android\android-sdk", "C:\Miniconda", "$env:LOCALAPPDATA\Docker", "C:\ProgramData\DockerDesktop", "C:\Program Files\PostgreSQL", "C:\Program Files\MongoDB", "C:\Program Files\MySQL", "C:\ghcup", "C:\cabal", "C:\Program Files\R", "C:\selenium", "C:\SeleniumWebDrivers" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item C:\hostedtoolcache\windows\Go*, C:\hostedtoolcache\windows\Ruby*, C:\hostedtoolcache\windows\PyPy*, C:\hostedtoolcache\windows\Java_* -Recurse -Force -ErrorAction SilentlyContinue
+          Write-Host ('{0:N1} GB -> {1:N1} GB free' -f $before, ((Get-PSDrive C).Free / 1GB))
+          exit 0
+
+      - name: Prepare directories.
+        run: |
+          mkdir %userprofile%\TBuild\Libraries
+          mklink /d %GITHUB_WORKSPACE%\TBuild %userprofile%\TBuild
+          echo TBUILD=%GITHUB_WORKSPACE%\TBuild>>%GITHUB_ENV%
+          echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries\win64>>%GITHUB_ENV%
+
+      - name: Get repository name.
+        shell: bash
+        run: echo "REPO_NAME=${GITHUB_REPOSITORY##*/}" >> $GITHUB_ENV
+
+      - name: Clone.
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          path: ${{ env.TBUILD }}\${{ env.REPO_NAME }}
+
+      - name: Rebrand to MyGram.
+        env:
+          MYGRAM_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          python %TBUILD%\%REPO_NAME%\mygram\rebrand.py %TBUILD%\%REPO_NAME%
+
+      - name: First set up.
+        shell: bash
+        run: |
+          DOCPATH=$TBUILD/$REPO_NAME/docs/building-win.md
+          SDK="$(grep "SDK version" $DOCPATH | sed -r 's/.*\*\*(.*)\*\* SDK version.*/\1/')"
+          echo "SDK=$SDK" >> $GITHUB_ENV
+          echo "Windows SDK: $SDK"
+
+          sed -i '/CMAKE_${lang}_FLAGS_DEBUG_INIT/s/${_Zi}//' "$PROGRAMFILES"/CMake/share/cmake*/Modules/Platform/Windows-MSVC.cmake
+
+          echo "$(sha256sum $TBUILD/$REPO_NAME/$PREPARE_PATH | awk '{ print $1 }')" >> CACHE_KEY.txt
+          echo "$SDK" >> CACHE_KEY.txt
+          echo "CACHE_KEY=$(sha256sum CACHE_KEY.txt | awk '{ print $1 }')" >> $GITHUB_ENV
+
+          git config --global user.email "mygram@example.com"
+          git config --global user.name "MyGram CI"
+
+      - uses: Eden-CI/msvc-dev-cmd@master
+        name: Native Tools Command Prompt.
+        with:
+          arch: x64
+          sdk: ${{ env.SDK }}
+          toolset: '14.44'
+
+      - name: NuGet sources.
+        run: |
+          nuget sources Disable -Name "Microsoft Visual Studio Offline Packages"
+          nuget sources Add -Source https://api.nuget.org/v3/index.json & exit 0
+
+      - name: Restore dependencies cache.
+        id: deps-restore
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ${{ env.TBUILD }}\ThirdParty
+            ${{ env.LibrariesPath }}
+          key: deps-win64-${{ env.QT_VARIANT }}-${{ env.CACHE_KEY }}
+          restore-keys: |
+            deps-win64-${{ env.QT_VARIANT }}-${{ env.CACHE_KEY }}-partial-
+            deps-win64-${{ env.QT_VARIANT }}-
+
+      # prepare.py пропускает уже готовые библиотеки (cache_keys) и продолжает с прерванной.
+      - name: Libraries (Qt, ffmpeg, WebRTC, OpenSSL...).
+        id: libs
+        timeout-minutes: 270
+        continue-on-error: true
+        run: |
+          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent %QT_ARG%
+
+      - name: Slim libraries (as official CI).
+        if: always() && steps.deps-restore.outcome == 'success'
+        shell: bash
+        run: find $LibrariesPath '(' '(' ! '(' -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -name '*.pc' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' -o -path '*/nv-codec-headers/*' ')' -type f ')' -o -empty ')' -delete || true
+
+      - name: Save dependencies cache (complete).
+        if: always() && steps.libs.outcome == 'success' && steps.deps-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ${{ env.TBUILD }}\ThirdParty
+            ${{ env.LibrariesPath }}
+          key: deps-win64-${{ env.QT_VARIANT }}-${{ env.CACHE_KEY }}
+
+      - name: Save dependencies cache (partial progress).
+        if: always() && steps.libs.outcome == 'failure'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ${{ env.TBUILD }}\ThirdParty
+            ${{ env.LibrariesPath }}
+          key: deps-win64-${{ env.QT_VARIANT }}-${{ env.CACHE_KEY }}-partial-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Decide whether to build now.
+        id: decide
+        if: always() && (steps.libs.outcome == 'success' || steps.libs.outcome == 'failure')
+        shell: bash
+        run: |
+          ELAPSED=$(( ( $(date +%s) - JOB_START ) / 60 ))
+          echo "Прошло минут: $ELAPSED"
+          if [ "${{ steps.libs.outcome }}" != "success" ]; then
+            echo "build=no"  >> $GITHUB_OUTPUT
+            echo "reason=libs-partial" >> $GITHUB_OUTPUT
+          elif [ "${{ steps.keys.outputs.ok }}" != "yes" ]; then
+            echo "build=no"  >> $GITHUB_OUTPUT
+            echo "reason=no-keys" >> $GITHUB_OUTPUT
+          elif [ $ELAPSED -gt 100 ]; then
+            # Сборка самого MyGram занимает 2-3 часа — не успеем, продолжим в следующем запуске.
+            echo "build=no"  >> $GITHUB_OUTPUT
+            echo "reason=no-time" >> $GITHUB_OUTPUT
+          else
+            echo "build=yes" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Build MyGram.
+        id: build
+        if: steps.decide.outputs.build == 'yes'
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          AUTOUPDATE_FLAG: ${{ inputs.disable_autoupdate && 'ON' || 'OFF' }}
+        run: |
+          cd %TBUILD%\%REPO_NAME%\Telegram
+
+          call configure.bat x64 %QT_ARG% ^
+          -D TDESKTOP_API_ID=%TG_API_ID% ^
+          -D TDESKTOP_API_HASH=%TG_API_HASH% ^
+          -D CMAKE_CONFIGURATION_TYPES=Release ^
+          -D CMAKE_COMPILE_WARNING_AS_ERROR=OFF ^
+          -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= ^
+          -D DESKTOP_APP_DISABLE_AUTOUPDATE=%AUTOUPDATE_FLAG% ^
+          -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
+          if errorlevel 1 exit /b 1
+
+          cmake --build ..\out --config Release --parallel --target Telegram
+          if errorlevel 1 exit /b 1
+
+      - name: Package & self-check.
+        if: steps.build.outcome == 'success'
+        shell: pwsh
+        run: |
+          $out = "$env:TBUILD\$env:REPO_NAME\out\Release\MyGram.exe"
+          if (!(Test-Path $out)) { Write-Error "MyGram.exe не найден: $out"; Get-ChildItem "$env:TBUILD\$env:REPO_NAME\out\Release"; exit 1 }
+          $info = (Get-Item $out).VersionInfo
+          Write-Host "ProductName : $($info.ProductName)"
+          Write-Host "FileVersion : $($info.FileVersion)"
+          Write-Host ("Size        : {0:N1} MB" -f ((Get-Item $out).Length / 1MB))
+          if ($info.ProductName -ne 'MyGram Desktop') { Write-Error "Ребрендинг не попал в exe (ProductName=$($info.ProductName))"; exit 1 }
+          New-Item -ItemType Directory -Force artifact\MyGram | Out-Null
+          Copy-Item $out artifact\MyGram\MyGram.exe
+          Copy-Item "$env:TBUILD\$env:REPO_NAME\mygram\README-portable.txt" artifact\MyGram\
+          Copy-Item "$env:TBUILD\$env:REPO_NAME\LICENSE" artifact\MyGram\LICENSE.txt
+          $sha = (Get-FileHash artifact\MyGram\MyGram.exe -Algorithm SHA256).Hash
+          "SHA256 MyGram.exe: $sha" | Out-File artifact\MyGram\SHA256.txt -Encoding utf8
+          Write-Host "SHA256: $sha"
+          "## ✅ MyGram.exe готов`n`nProductName: **$($info.ProductName)** · версия $($info.FileVersion) · SHA256 ``$sha```n`nСкачайте архив **MyGram-windows-x64-portable** внизу этой страницы (раздел Artifacts)." | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Upload MyGram.exe.
+        if: steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: MyGram-windows-x64-portable
+          path: artifact\
+          retention-days: 30
+
+      - name: Continue in next run (auto-restart).
+        if: always() && steps.decide.outputs.build == 'no'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ATTEMPT=${{ inputs.attempt || '1' }}
+          NEXT=$((ATTEMPT + 1))
+          if [ "${{ steps.decide.outputs.reason }}" = "no-keys" ]; then
+            echo "## 🔑 Библиотеки готовы и закэшированы, нужны ключи" >> $GITHUB_STEP_SUMMARY
+            echo "Добавьте секреты TG_API_ID и TG_API_HASH (свои, с my.telegram.org) и запустите workflow снова — сборка займёт ~2-3 ч." >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+          if [ "${{ steps.decide.outputs.reason }}" = "libs-partial" ]; then
+            MSG="Библиотеки собраны частично (лимит времени GitHub). Прогресс сохранён."
+          else
+            MSG="Библиотеки готовы, но для сборки MyGram не хватит времени в этом запуске."
+          fi
+          if [ $NEXT -gt $MAX_ATTEMPTS ]; then
+            echo "## ❌ Остановлено после $MAX_ATTEMPTS попыток" >> $GITHUB_STEP_SUMMARY
+            echo "$MSG Откройте лог шага «Libraries» последнего запуска — там реальная ошибка." >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+          gh workflow run "${{ github.workflow }}" --repo "${{ github.repository }}" --ref "${{ github.ref_name }}" \
+            -f qt6=${{ inputs.qt6 }} -f disable_autoupdate=${{ inputs.disable_autoupdate }} -f attempt=$NEXT
+          echo "## ⏳ Попытка $ATTEMPT из $MAX_ATTEMPTS завершена" >> $GITHUB_STEP_SUMMARY
+          echo "$MSG Запущена попытка $NEXT автоматически — ничего нажимать не нужно, следите во вкладке Actions." >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,631 @@
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index a957cfd..706f5d1 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -2571,7 +2571,7 @@ else()
+         set(bundle_identifier "one.ayugram.AyuGramDesktop")
+     endif()
+     set(bundle_entitlements "Telegram.entitlements")
+-    set(output_name "AyuGram")
++    set(output_name "MyGram")
+ endif()
+ 
+ if (CMAKE_GENERATOR STREQUAL Xcode)
+@@ -2620,7 +2620,7 @@ get_property(is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+ if (APPLE
+     OR is_multi_config
+     OR NOT CMAKE_EXECUTABLE_SUFFIX STREQUAL ""
+-    OR NOT "${output_name}" STREQUAL "AyuGram")
++    OR NOT "${output_name}" STREQUAL "MyGram")
+     set(output_folder ${CMAKE_BINARY_DIR})
+ else()
+     set(output_folder ${CMAKE_BINARY_DIR}/bin)
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 7f49208..e8dce42 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -8780,7 +8780,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ // AyuGram keys generated
+ 
+-"ayu_AyuPreferences" = "AyuGram Preferences";
++"ayu_AyuPreferences" = "MyGram Preferences";
+ "ayu_DocsText" = "Documentation";
+ "ayu_CategoryGeneral" = "General";
+ "ayu_CategoryAppearance" = "Appearance";
+@@ -8838,7 +8838,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "ayu_ExportDatabaseButton" = "Export Database";
+ "ayu_ImportDatabaseButton" = "Import Database";
+ "ayu_QoLTogglesHeader" = "Useful features";
+-"ayu_KeepAliveService" = "AyuGram Push Service";
++"ayu_KeepAliveService" = "MyGram Push Service";
+ "ayu_KeepAliveServiceNote" = "We recommend migrating to **FCM** version.";
+ "ayu_DisableAds" = "Disable Ads";
+ "ayu_DisableStories" = "Disable Stories";
+@@ -8879,7 +8879,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "ayu_CrashReporting" = "Crash Reporting";
+ "ayu_CrashReportingDescription" = "When this option is enabled, you'll be prompted to send a report after the app crashes. You can decide whether to send it or not.";
+ "ayu_ResetSettings" = "Reset Settings";
+-"ayu_ResetSettingsConfirmation" = "Are you sure you want to reset **all** AyuGram preferences to their defaults?";
++"ayu_ResetSettingsConfirmation" = "Are you sure you want to reset **all** MyGram preferences to their defaults?";
+ "ayu_DisableColorfulCover" = "Disable adaptive color";
+ "ayu_EnableColorfulCover" = "Enable adaptive color";
+ "ayu_CustomizationHeader" = "Customization";
+@@ -8938,14 +8938,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "ayu_SettingsBiggerWindow" = "Bigger Window";
+ "ayu_SettingsIncreaseWebviewHeight" = "Increase Content Height";
+ "ayu_SettingsIncreaseWebviewWidth" = "Increase Content Width";
+-"ayu_ExportDataTitle" = "Export AyuGram Database?";
++"ayu_ExportDataTitle" = "Export MyGram Database?";
+ "ayu_ExportDataDescription" = "It will be exported to the public folder under Saved Attachments.";
+ "ayu_ExportDataConfirm" = "Yes, export";
+ "ayu_ExportDataCancel" = "No, close window";
+ "ayu_ExportDataSuccess" = "Database exported successfully.";
+ "ayu_ExportDataFailure" = "Failed to export database.";
+ "ayu_ImportDataNotFound" = "No database to import.";
+-"ayu_ImportDataTitle" = "Import AyuGram Database?";
++"ayu_ImportDataTitle" = "Import MyGram Database?";
+ "ayu_ImportDataDescription" = "It will replace the current database.";
+ "ayu_ImportDataConfirm" = "Yes, replace existing";
+ "ayu_ImportDataCancel" = "No, close window";
+@@ -9012,7 +9012,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "ayu_FiltersClearPopupAltActionText" = "Clear unknown";
+ "ayu_AppIconHeader" = "App Icon";
+ "ayu_IconDefault" = "Default";
+-"ayu_IconAlternative" = "AyuGram Alt";
++"ayu_IconAlternative" = "MyGram Alt";
+ "ayu_IconDiscord" = "Discord";
+ "ayu_IconSpotify" = "Spotify";
+ "ayu_IconExtera" = "extera";
+@@ -9022,8 +9022,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "ayu_IconAyuTyan" = "AyuTyan";
+ "ayu_WALMode" = "Enable WAL mode";
+ "ayu_PushNotificationCount" = "FCM notifications received";
+-"ayu_AyuAttachments" = "AyuGram Attachments Folder";
+-"ayu_AyuDatabase" = "AyuGram Messages Database";
++"ayu_AyuAttachments" = "MyGram Attachments Folder";
++"ayu_AyuDatabase" = "MyGram Messages Database";
+ "ayu_TelegramCacheDatabase" = "Telegram Messages Database";
+ "ayu_ConfirmationsTitle" = "Send Confirmations";
+ "ayu_StickerConfirmation" = "Stickers";
+@@ -9098,7 +9098,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "ayu_SuggestGhostModeStoryText" = "Do you want to enable **Ghost Mode** before viewing the story?";
+ "ayu_SuggestGhostModeStoryActionTextYes" = "Yes";
+ "ayu_SuggestGhostModeStoryActionTextNo" = "No";
+-"ayu_FirstLaunchAlert" = "AyuGram is **free** software and should only be obtained from our **official sources**. You assume **full responsibility** for using this application with your account.";
++"ayu_FirstLaunchAlert" = "MyGram is **free** software and should only be obtained from our **official sources**. You assume **full responsibility** for using this application with your account.";
+ "ayu_LocalPremiumAlert" = "With local Telegram Premium, you won't get increased limits or be able to send animated emojis. Other users won't see your premium emoji and quote color.";
+ "ayu_ExteraChatsAlert" = "Don't ask questions related to **AyuGram** in **exteraGram** chats. If you need help, ask in the official **AyuGram** chat.";
+ "ayu_HideNextViewsDescriptionAyu" = "Hide my views forever, until Ghost Mode is disabled.";
+@@ -9172,7 +9172,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "ayu_PluginVersion" = "Version";
+ "ayu_PluginNoDescription" = "No description provided.";
+ "ayu_PluginNoAuthor" = "Unknown Author";
+-"ayu_PluginsNotAvailable" = "Plugins are not supported by AyuGram Desktop yet.";
++"ayu_PluginsNotAvailable" = "Plugins are not supported by MyGram Desktop yet.";
+ "ayu_SessionTerminated" = "Session **{item}** was terminated. You may still browse cached messages.";
+ "ayu_InvalidConnectionLayerNote" = "You should re-login due to an error during the update.";
+ "ayu_LocalPremiumNotice" = "You're using **local** Telegram Premium.\nIt **won't** give you any benefits.\n**Enjoy the star near your nickname!**";
+@@ -9181,13 +9181,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "ayu_OfficialResourcePopup" = "**{item}** is the official resource of **exteraGram** or **AyuGram**.";
+ "ayu_MutualContactInfo" = "This contact is mutual.";
+ "ayu_SessionInfoOfficialApp" = "Official app";
+-"ayu_SettingsWatermark" = "AyuGram is developed and maintained by Radolyn Labs.";
++"ayu_SettingsWatermark" = "MyGram is based on AyuGram Desktop by Radolyn Labs (GPL-3.0).";
+ "ayu_SettingsDescription" = "Telegram Desktop fork focused on customization and ToS-breaking features.";
+ "ayu_ConfirmationSticker" = "Do you want to send this sticker?";
+ "ayu_ConfirmationGIF" = "Do you want to send this GIF?";
+ "ayu_ConfirmationVoice" = "Do you want to send this voice message?";
+ "ayu_ConfirmationRound" = "Do you want to send this round video?";
+-"ayu_IntroAbout" = "Welcome to the AyuGram Desktop.\nMake Telegram your own.";
++"ayu_IntroAbout" = "Welcome to the MyGram Desktop.\nMake Telegram your own.";
+ "ayu_AboutText1" = "ToS breaking Telegram client based on {api_link}.";
+-"ayu_UpdateAyuGram" = "Update AyuGram";
++"ayu_UpdateMyGram" = "Update MyGram";
+ "ayu_UtilityRestartRequired" = "The app will close in 5 seconds.";
+diff --git a/Telegram/Resources/winrc/Telegram.rc b/Telegram/Resources/winrc/Telegram.rc
+index 07c4d93..f30fe50 100644
+--- a/Telegram/Resources/winrc/Telegram.rc
++++ b/Telegram/Resources/winrc/Telegram.rc
+@@ -60,11 +60,11 @@ BEGIN
+     BEGIN
+         BLOCK "040904b0"
+         BEGIN
+-            VALUE "CompanyName", "Radolyn Labs"
+-            VALUE "FileDescription", "AyuGram Desktop"
++            VALUE "CompanyName", "MyGram (based on AyuGram by Radolyn Labs)"
++            VALUE "FileDescription", "MyGram Desktop"
+             VALUE "FileVersion", "7.2.9.0"
+             VALUE "LegalCopyright", "Copyright (C) 2014-2026"
+-            VALUE "ProductName", "AyuGram Desktop"
++            VALUE "ProductName", "MyGram Desktop"
+             VALUE "ProductVersion", "7.2.9.0"
+         END
+     END
+diff --git a/Telegram/Resources/winrc/Updater.rc b/Telegram/Resources/winrc/Updater.rc
+index ab81a31..a9d9a03 100644
+--- a/Telegram/Resources/winrc/Updater.rc
++++ b/Telegram/Resources/winrc/Updater.rc
+@@ -52,10 +52,10 @@ BEGIN
+         BLOCK "040904b0"
+         BEGIN
+             VALUE "CompanyName", "Radolyn Labs"
+-            VALUE "FileDescription", "AyuGram Desktop Updater"
++            VALUE "FileDescription", "MyGram Desktop Updater"
+             VALUE "FileVersion", "7.2.9.0"
+             VALUE "LegalCopyright", "Copyright (C) 2014-2026"
+-            VALUE "ProductName", "AyuGram Desktop"
++            VALUE "ProductName", "MyGram Desktop"
+             VALUE "ProductVersion", "7.2.9.0"
+         END
+     END
+diff --git a/Telegram/SourceFiles/_other/startup_task_win.cpp b/Telegram/SourceFiles/_other/startup_task_win.cpp
+index 7207f77..6186aab 100644
+--- a/Telegram/SourceFiles/_other/startup_task_win.cpp
++++ b/Telegram/SourceFiles/_other/startup_task_win.cpp
+@@ -46,7 +46,7 @@ int APIENTRY wWinMain(
+ 		ShellExecute(
+ 			nullptr,
+ 			nullptr,
+-			(directory + L"\\AyuGram.exe").c_str(),
++			(directory + L"\\MyGram.exe").c_str(),
+ 			L"-autostart",
+ 			directory.data(),
+ 			SW_SHOWNORMAL);
+diff --git a/Telegram/SourceFiles/_other/updater_win.cpp b/Telegram/SourceFiles/_other/updater_win.cpp
+index 3e0787e..e9c3de7 100644
+--- a/Telegram/SourceFiles/_other/updater_win.cpp
++++ b/Telegram/SourceFiles/_other/updater_win.cpp
+@@ -206,7 +206,7 @@ bool update() {
+ 					writeLog(L"Error: bad update, has Updater.exe! '" + tofname + L"' equal '" + updaterName + L"'");
+ 					delFolder();
+ 					return false;
+-				} else if (equal(tofname, updateTo + L"AyuGram.exe") && exeName != L"AyuGram.exe") {
++				} else if (equal(tofname, updateTo + L"MyGram.exe") && exeName != L"MyGram.exe") {
+ 					wstring fullBinaryPath = updateTo + exeName;
+ 					writeLog(L"Target binary found: '" + tofname + L"', changing to '" + fullBinaryPath + L"'");
+ 					tofname = fullBinaryPath;
+@@ -379,14 +379,14 @@ int APIENTRY wWinMain(HINSTANCE instance, HINSTANCE prevInstance, LPWSTR cmdPara
+ 				exeName = args[i];
+ 				for (int j = 0, l = exeName.size(); j < l; ++j) {
+ 					if (exeName[j] == L'/' || exeName[j] == L'\\') {
+-						exeName = L"AyuGram.exe";
++						exeName = L"MyGram.exe";
+ 						break;
+ 					}
+ 				}
+ 			}
+ 		}
+ 		if (exeName.empty()) {
+-			exeName = L"AyuGram.exe";
++			exeName = L"MyGram.exe";
+ 		}
+ 		if (needupdate) writeLog(L"Need to update!");
+ 		if (autostart) writeLog(L"From autostart!");
+diff --git a/Telegram/SourceFiles/ayu/ayu_lang.cpp b/Telegram/SourceFiles/ayu/ayu_lang.cpp
+index 1170719..6c2cba0 100644
+--- a/Telegram/SourceFiles/ayu/ayu_lang.cpp
++++ b/Telegram/SourceFiles/ayu/ayu_lang.cpp
+@@ -206,6 +206,14 @@ void AyuLanguage::applyLanguageJson(QJsonDocument doc) {
+ 			val = val.replace(qsl("%1$s"), qsl("{item1}")).replace(qsl("%2$s"), qsl("{item2}"));
+ 		}
+ 
++		// MyGram: rebrand downloaded translations
++		if (key == qsl("ayu_SettingsWatermark")) {
++			val = qsl("MyGram is based on AyuGram Desktop by Radolyn Labs (GPL-3.0).");
++		} else if (!key.startsWith(qsl("ayu_SupporterPopup"))
++			&& !key.startsWith(qsl("ayu_OfficialResourcePopup"))
++			&& !key.startsWith(qsl("ayu_ExteraChatsAlert"))) {
++			val = val.replace(qsl("AyuGram"), qsl("MyGram"));
++		}
+ 		Lang::GetInstance().resetValue(key.toUtf8());
+ 		Lang::GetInstance().applyValue(key.toUtf8(), val.toUtf8());
+ 	}
+diff --git a/Telegram/SourceFiles/ayu/ui/ayu_logo.cpp b/Telegram/SourceFiles/ayu/ui/ayu_logo.cpp
+index ce13662..dbeb448 100644
+--- a/Telegram/SourceFiles/ayu/ui/ayu_logo.cpp
++++ b/Telegram/SourceFiles/ayu/ui/ayu_logo.cpp
+@@ -21,7 +21,7 @@ namespace AyuAssets {
+ QString appIcoPath() {
+ 	const auto &settings = AyuSettings::getInstance();
+ 	return cWorkingDir()
+-		+ u"tdata/AyuGram-"_q
++		+ u"tdata/MyGram-"_q
+ 		+ settings.appIcon()
+ 		+ u".ico"_q;
+ }
+diff --git a/Telegram/SourceFiles/ayu/ui/context_menu/context_menu.cpp b/Telegram/SourceFiles/ayu/ui/context_menu/context_menu.cpp
+index cd3747c..5b7979e 100644
+--- a/Telegram/SourceFiles/ayu/ui/context_menu/context_menu.cpp
++++ b/Telegram/SourceFiles/ayu/ui/context_menu/context_menu.cpp
+@@ -268,7 +268,7 @@ void AddAyuGramActions(PeerData *peerData,
+ 	const auto topicId = topic ? topic->rootId().bare : 0;
+ 
+ 	addCallback(Window::PeerMenuCallback::Args{
+-		.text = u"AyuGram"_q,
++		.text = u"MyGram"_q,
+ 		.handler = nullptr,
+ 		.icon = &st::menuIconGroupReactions,
+ 		.fillSubmenu = [=](not_null<Ui::PopupMenu*> menu) {
+diff --git a/Telegram/SourceFiles/ayu/ui/settings/settings_ayu.cpp b/Telegram/SourceFiles/ayu/ui/settings/settings_ayu.cpp
+index 657677d..a68004d 100644
+--- a/Telegram/SourceFiles/ayu/ui/settings/settings_ayu.cpp
++++ b/Telegram/SourceFiles/ayu/ui/settings/settings_ayu.cpp
+@@ -681,7 +681,7 @@ void BuildOther(SectionBuilder &builder, AyuSectionBuilder &ayu) {
+ const auto kMeta = BuildHelper({
+ 	.id = AyuGhost::Id(),
+ 	.parentId = AyuMain::Id(),
+-	.title = u"AyuGram"_q,
++	.title = u"MyGram"_q,
+ 	.icon = &st::menuIconGroupReactions,
+ }, [](SectionBuilder &builder) {
+ 	auto ayu = AyuSectionBuilder(builder);
+@@ -700,7 +700,7 @@ const auto kMeta = BuildHelper({
+ } // namespace
+ 
+ rpl::producer<QString> AyuGhost::title() {
+-	return rpl::single(QString("AyuGram"));
++	return rpl::single(QString("MyGram"));
+ }
+ 
+ AyuGhost::AyuGhost(
+diff --git a/Telegram/SourceFiles/ayu/ui/settings/settings_main.cpp b/Telegram/SourceFiles/ayu/ui/settings/settings_main.cpp
+index a4b1e7a..31c77fc 100644
+--- a/Telegram/SourceFiles/ayu/ui/settings/settings_main.cpp
++++ b/Telegram/SourceFiles/ayu/ui/settings/settings_main.cpp
+@@ -70,7 +70,7 @@ void BuildVersionInfo(SectionBuilder &builder) {
+ 			.widget = object_ptr<Ui::FlatLabel>(
+ 				ctx.container,
+ 				rpl::single(
+-					QString("AyuGram Desktop v")
++					QString("MyGram Desktop v")
+ 					+ QString::fromLatin1(AppVersionStr)),
+ 				st::boxTitle),
+ 			.align = style::al_top,
+@@ -101,7 +101,7 @@ void BuildCategories(SectionBuilder &builder) {
+ 	builder.addSubsectionTitle(tr::ayu_CategoriesHeader());
+ 
+ 	builder.addSectionButton({
+-		.title = rpl::single(QString("AyuGram")),
++		.title = rpl::single(QString("MyGram")),
+ 		.targetSection = AyuGhost::Id(),
+ 		.icon = { &st::menuIconGroupReactions },
+ 	});
+diff --git a/Telegram/SourceFiles/ayu/utils/windows_utils.cpp b/Telegram/SourceFiles/ayu/utils/windows_utils.cpp
+index a3db974..3108256 100644
+--- a/Telegram/SourceFiles/ayu/utils/windows_utils.cpp
++++ b/Telegram/SourceFiles/ayu/utils/windows_utils.cpp
+@@ -47,9 +47,9 @@ void processIcon(QString shortcut, QString iconPath) {
+ 
+ void processLegacy(const QString &iconPath) {
+ 	const auto appdata = QDir::fromNativeSeparators(qgetenv("APPDATA"));
+-	auto shortcut = appdata + "/Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar/AyuGram Desktop.lnk";
++	auto shortcut = appdata + "/Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar/MyGram Desktop.lnk";
+ 	if (!QFile::exists(shortcut)) {
+-		shortcut = appdata + "/Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar/AyuGram.lnk";
++		shortcut = appdata + "/Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar/MyGram.lnk";
+ 	}
+ 	if (!QFile::exists(shortcut)) {
+ 		return;
+@@ -140,9 +140,9 @@ void processNewShortcuts(const QString &iconPath) {
+ 	}
+ 
+ 	const auto shortcuts = {
+-		path + u"AyuGram Desktop/AyuGram.lnk"_q,
+-		path + u"AyuGram/AyuGram.lnk"_q,
+-		path + u"AyuGram.lnk"_q,
++		path + u"MyGram Desktop/MyGram.lnk"_q,
++		path + u"MyGram/MyGram.lnk"_q,
++		path + u"MyGram.lnk"_q,
+ 	};
+ 	for (const auto &shortcut : shortcuts) {
+ 		const auto native = QDir::toNativeSeparators(shortcut).toStdWString();
+diff --git a/Telegram/SourceFiles/boxes/about_box.cpp b/Telegram/SourceFiles/boxes/about_box.cpp
+index 31c3139..ae802b3 100644
+--- a/Telegram/SourceFiles/boxes/about_box.cpp
++++ b/Telegram/SourceFiles/boxes/about_box.cpp
+@@ -56,7 +56,7 @@ rpl::producer<TextWithEntities> Text() {
+ } // namespace
+ 
+ void AboutBox(not_null<Ui::GenericBox*> box, Window::SessionController* controller) {
+-	box->setTitle(rpl::single(u"AyuGram Desktop"_q));
++	box->setTitle(rpl::single(u"MyGram Desktop (based on AyuGram)"_q));
+ 
+ 	auto layout = box->verticalLayout();
+ 
+diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
+index 6178f5d..ddf5330 100644
+--- a/Telegram/SourceFiles/core/application.cpp
++++ b/Telegram/SourceFiles/core/application.cpp
+@@ -2054,7 +2054,7 @@ void Application::RegisterUrlScheme() {
+ 		.arguments = arguments,
+ 		.protocol = u"tg"_q,
+ 		.protocolName = u"Telegram Link"_q,
+-		.shortAppName = u"AyuGram"_q,
++		.shortAppName = u"MyGram"_q,
+ 		.longAppName = QCoreApplication::applicationName(),
+ 		.displayAppName = AppName.utf16(),
+ 		.displayAppDescription = AppName.utf16(),
+diff --git a/Telegram/SourceFiles/core/crash_report_window.cpp b/Telegram/SourceFiles/core/crash_report_window.cpp
+index 12298a1..b2a478d 100644
+--- a/Telegram/SourceFiles/core/crash_report_window.cpp
++++ b/Telegram/SourceFiles/core/crash_report_window.cpp
+@@ -44,7 +44,7 @@ PreLaunchWindow::PreLaunchWindow(QString title) {
+ 	setWindowIcon(Window::CreateIcon());
+ 	setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
+ 
+-	setWindowTitle(title.isEmpty() ? u"AyuGram"_q : title);
++	setWindowTitle(title.isEmpty() ? u"MyGram"_q : title);
+ 
+ 	QPalette p(palette());
+ 	p.setColor(QPalette::Window, QColor(255, 255, 255));
+@@ -249,7 +249,7 @@ NotStartedWindow::NotStartedWindow()
+ : _label(this)
+ , _log(this)
+ , _close(this) {
+-	_label.setText(u"Could not start AyuGram Desktop!\nYou can see complete log below:"_q);
++	_label.setText(u"Could not start MyGram Desktop!\nYou can see complete log below:"_q);
+ 
+ 	_log.setPlainText(Logs::full());
+ 
+@@ -399,9 +399,9 @@ LastCrashedWindow::LastCrashedWindow(
+ 		[=] { networkSettings(); });
+ 
+ 	if (_sendingState == SendingNoReport) {
+-		_label.setText(u"Last time AyuGram Desktop was not closed properly."_q);
++		_label.setText(u"Last time MyGram Desktop was not closed properly."_q);
+ 	} else {
+-		_label.setText(u"Last time AyuGram Desktop crashed :("_q);
++		_label.setText(u"Last time MyGram Desktop crashed :("_q);
+ 	}
+ 
+ 	if (_updaterData) {
+@@ -515,7 +515,7 @@ LastCrashedWindow::LastCrashedWindow(
+ }
+ 
+ void LastCrashedWindow::saveReport() {
+-	QString to = QFileDialog::getSaveFileName(0, u"AyuGram Crash Report"_q, QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + u"/report.telegramcrash"_q, u"Telegram crash report (*.telegramcrash)"_q);
++	QString to = QFileDialog::getSaveFileName(0, u"MyGram Crash Report"_q, QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + u"/report.telegramcrash"_q, u"Telegram crash report (*.telegramcrash)"_q);
+ 	if (!to.isEmpty()) {
+ 		QFile file(to);
+ 		if (file.open(QIODevice::WriteOnly)) {
+@@ -894,7 +894,7 @@ void LastCrashedWindow::updateControls() {
+ 		h += _networkSettings.height() + padding;
+ 	}
+ 
+-	QSize s(2 * padding + QFontMetrics(_label.font()).horizontalAdvance(u"Last time AyuGram Desktop was not closed properly."_q) + padding + _networkSettings.width(), h);
++	QSize s(2 * padding + QFontMetrics(_label.font()).horizontalAdvance(u"Last time MyGram Desktop was not closed properly."_q) + padding + _networkSettings.width(), h);
+ 	if (s == size()) {
+ 		resizeEvent(0);
+ 	} else {
+diff --git a/Telegram/SourceFiles/core/crash_reports.cpp b/Telegram/SourceFiles/core/crash_reports.cpp
+index 0b6d1a1..00c0f0a 100644
+--- a/Telegram/SourceFiles/core/crash_reports.cpp
++++ b/Telegram/SourceFiles/core/crash_reports.cpp
+@@ -421,7 +421,7 @@ StartResult Start() {
+ 		fclose(f);
+ 
+ 		LOG(("Opened '%1' for reading, the previous "
+-			"AyuGram Desktop launch was not finished properly :( "
++			"MyGram Desktop launch was not finished properly :( "
+ 			"Crash log size: %2").arg(ReportPath).arg(lastdump.size()));
+ 
+ 		return lastdump;
+diff --git a/Telegram/SourceFiles/core/launcher.cpp b/Telegram/SourceFiles/core/launcher.cpp
+index adfcd1e..e565dd6 100644
+--- a/Telegram/SourceFiles/core/launcher.cpp
++++ b/Telegram/SourceFiles/core/launcher.cpp
+@@ -340,7 +340,7 @@ void Launcher::init() {
+ 	prepareSettings();
+ 	initQtMessageLogging();
+ 
+-	QApplication::setApplicationName(u"AyuGramDesktop"_q);
++	QApplication::setApplicationName(u"MyGramDesktop"_q);
+ 
+ #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+ 	// fallback session management is useless for tdesktop since it doesn't have
+diff --git a/Telegram/SourceFiles/core/version.h b/Telegram/SourceFiles/core/version.h
+index 3503dbe..03c6b44 100644
+--- a/Telegram/SourceFiles/core/version.h
++++ b/Telegram/SourceFiles/core/version.h
+@@ -18,10 +18,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #endif // TDESKTOP_ALLOW_CLOSED_ALPHA
+ 
+ // used in Updater.cpp and Setup.iss for Windows
+-constexpr auto AppId = "{53F49750-6209-4FBF-9CA8-7A333C87D666}"_cs;
+-constexpr auto AppNameOld = "AyuGram for Windows"_cs;
+-constexpr auto AppName = "AyuGram Desktop"_cs;
+-constexpr auto AppFile = "AyuGram"_cs;
++constexpr auto AppId = "{80DAEC9D-1692-4083-AC78-41E01692131D}"_cs;
++constexpr auto AppNameOld = "MyGram for Windows"_cs;
++constexpr auto AppName = "MyGram Desktop"_cs;
++constexpr auto AppFile = "MyGram"_cs;
+ constexpr auto AppVersion = 7002009;
+ constexpr auto AppVersionStr = "7.2.9";
+ constexpr auto AppBetaVersion = false;
+diff --git a/Telegram/SourceFiles/export/output/export_output_html.cpp b/Telegram/SourceFiles/export/output/export_output_html.cpp
+index 37c59e8..4351b9b 100644
+--- a/Telegram/SourceFiles/export/output/export_output_html.cpp
++++ b/Telegram/SourceFiles/export/output/export_output_html.cpp
+@@ -3922,7 +3922,7 @@ auto HtmlWriter::Wrap::pushMessage(
+ 			dialog,
+ 			basePath,
+ 			"This message is not supported by this version "
+-			"of AyuGram Desktop. Please update the application.") };
++			"of MyGram Desktop. Please update the application.") };
+ 	}
+ 
+ 	const auto wrapReplyToLink = [&](const QByteArray &text) {
+diff --git a/Telegram/SourceFiles/history/history_item_helpers.cpp b/Telegram/SourceFiles/history/history_item_helpers.cpp
+index 199d6dc..c1b057a 100644
+--- a/Telegram/SourceFiles/history/history_item_helpers.cpp
++++ b/Telegram/SourceFiles/history/history_item_helpers.cpp
+@@ -1460,7 +1460,7 @@ bool CanHoldItemNotification(not_null<const HistoryItem*> item) {
+ [[nodiscard]] TextWithEntities UnsupportedMessageText() {
+ 	const auto siteLink = u"https://t.me/AyuGramReleases"_q;
+ 	auto result = TextWithEntities{
+-		tr::lng_message_unsupported(tr::now, lt_link, siteLink).replace("Telegram", "AyuGram")
++		tr::lng_message_unsupported(tr::now, lt_link, siteLink).replace("Telegram", "MyGram")
+ 	};
+ 	TextUtilities::ParseEntities(result, Ui::ItemTextNoMonoOptions().flags);
+ 	result.entities.push_front(
+diff --git a/Telegram/SourceFiles/intro/intro_widget.cpp b/Telegram/SourceFiles/intro/intro_widget.cpp
+index 7679784..2d134ad 100644
+--- a/Telegram/SourceFiles/intro/intro_widget.cpp
++++ b/Telegram/SourceFiles/intro/intro_widget.cpp
+@@ -179,7 +179,7 @@ Widget::Widget(
+ 		}, lifetime());
+ 	}
+ 
+-	_footer->setText(QString("AyuGram Desktop v%1").arg(currentVersionText()));
++	_footer->setText(QString("MyGram Desktop v%1 (based on AyuGram)").arg(currentVersionText()));
+ }
+ 
+ rpl::producer<> Widget::showSettingsRequested() const {
+diff --git a/Telegram/SourceFiles/platform/win/specific_win.cpp b/Telegram/SourceFiles/platform/win/specific_win.cpp
+index 50808c4..c876fda 100644
+--- a/Telegram/SourceFiles/platform/win/specific_win.cpp
++++ b/Telegram/SourceFiles/platform/win/specific_win.cpp
+@@ -328,10 +328,10 @@ void psDoFixPrevious() {
+ 		HRESULT userDesktopRes = SHGetFolderPath(0, CSIDL_DESKTOPDIRECTORY, 0, SHGFP_TYPE_CURRENT, userDesktopFolder);
+ 		HRESULT commonDesktopRes = SHGetFolderPath(0, CSIDL_COMMON_DESKTOPDIRECTORY, 0, SHGFP_TYPE_CURRENT, commonDesktopFolder);
+ 		if (SUCCEEDED(userDesktopRes)) {
+-			userDesktopLnk = QString::fromWCharArray(userDesktopFolder) + "\\AyuGram.lnk";
++			userDesktopLnk = QString::fromWCharArray(userDesktopFolder) + "\\MyGram.lnk";
+ 		}
+ 		if (SUCCEEDED(commonDesktopRes)) {
+-			commonDesktopLnk = QString::fromWCharArray(commonDesktopFolder) + "\\AyuGram.lnk";
++			commonDesktopLnk = QString::fromWCharArray(commonDesktopFolder) + "\\MyGram.lnk";
+ 		}
+ 		QFile userDesktopFile(userDesktopLnk), commonDesktopFile(commonDesktopLnk);
+ 		if (QFile::exists(userDesktopLnk) && QFile::exists(commonDesktopLnk) && userDesktopLnk != commonDesktopLnk) {
+diff --git a/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp b/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp
+index 59b1f01..63f17fc 100644
+--- a/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp
++++ b/Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp
+@@ -26,9 +26,9 @@ const PROPERTYKEY pkey_AppUserModel_StartPinOption = { { 0x9F4C2855, 0x9F79, 0x4
+ const PROPERTYKEY pkey_AppUserModel_ToastActivator = { { 0x9F4C2855, 0x9F79, 0x4B39, { 0xA8, 0xD0, 0xE1, 0xD4, 0x2D, 0xE1, 0xD5, 0xF3 } }, 26 };
+ 
+ #ifdef OS_WIN_STORE
+-const WCHAR AppUserModelIdBase[] = L"AyuGram.AyuGramDesktop.Store";
++const WCHAR AppUserModelIdBase[] = L"MyGram.MyGramDesktop.Store";
+ #else // OS_WIN_STORE
+-const WCHAR AppUserModelIdBase[] = L"AyuGram.AyuGramDesktop";
++const WCHAR AppUserModelIdBase[] = L"MyGram.MyGramDesktop";
+ #endif // OS_WIN_STORE
+ 
+ } // namespace
+@@ -213,7 +213,7 @@ void CleanupShortcut() {
+ 		return;
+ 	}
+ 
+-	QString path = systemShortcutPath() + u"AyuGram.lnk"_q;
++	QString path = systemShortcutPath() + u"MyGram.lnk"_q;
+ 	std::wstring p = QDir::toNativeSeparators(path).toStdWString();
+ 
+ 	DWORD attributes = GetFileAttributes(p.c_str());
+@@ -345,8 +345,8 @@ bool checkInstalled(QString path = {}) {
+ 		}
+ 	}
+ 
+-	const auto installed = u"AyuGram Desktop/AyuGram.lnk"_q;
+-	const auto old = u"AyuGram for Windows/AyuGram.lnk"_q;
++	const auto installed = u"MyGram Desktop/MyGram.lnk"_q;
++	const auto old = u"MyGram for Windows/MyGram.lnk"_q;
+ 	return validateShortcutAt(path + installed)
+ 		|| validateShortcutAt(path + old);
+ }
+@@ -358,7 +358,7 @@ bool ValidateShortcut() {
+ 	}
+ 
+ 	if (cAlphaVersion()) {
+-		path += u"AyuGramAlpha.lnk"_q;
++		path += u"MyGramAlpha.lnk"_q;
+ 		if (validateShortcutAt(path)) {
+ 			return true;
+ 		}
+@@ -367,7 +367,7 @@ bool ValidateShortcut() {
+ 			return true;
+ 		}
+ 
+-		path += u"AyuGram.lnk"_q;
++		path += u"MyGram.lnk"_q;
+ 		if (validateShortcutAt(path)) {
+ 			return true;
+ 		}
+diff --git a/Telegram/SourceFiles/settings/sections/settings_notifications.cpp b/Telegram/SourceFiles/settings/sections/settings_notifications.cpp
+index f31a515..5847422 100644
+--- a/Telegram/SourceFiles/settings/sections/settings_notifications.cpp
++++ b/Telegram/SourceFiles/settings/sections/settings_notifications.cpp
+@@ -517,7 +517,7 @@ void NotificationsCount::prepareNotificationSampleLarge() {
+ 		p.setPen(st::dialogsNameFg);
+ 		p.setFont(st::msgNameFont);
+ 
+-		auto notifyTitle = st::msgNameFont->elided(u"AyuGram Desktop"_q, rectForName.width());
++		auto notifyTitle = st::msgNameFont->elided(u"MyGram Desktop"_q, rectForName.width());
+ 		p.drawText(rectForName.left(), rectForName.top() + st::msgNameFont->ascent, notifyTitle);
+ 
+ 		st::notifyClose.icon.paint(p, w - st::notifyClosePos.x() - st::notifyClose.width + st::notifyClose.iconPosition.x(), st::notifyClosePos.y() + st::notifyClose.iconPosition.y(), w);
+diff --git a/Telegram/SourceFiles/tray.cpp b/Telegram/SourceFiles/tray.cpp
+index 3ea2e08..b692239 100644
+--- a/Telegram/SourceFiles/tray.cpp
++++ b/Telegram/SourceFiles/tray.cpp
+@@ -85,7 +85,7 @@ void Tray::rebuildMenu() {
+ 			_activeForTrayIconAction = Core::App().isActiveForTrayMenu();
+ 			return _activeForTrayIconAction
+ 				? tr::lng_minimize_to_tray(tr::now)
+-				: tr::lng_open_from_tray(tr::now).replace("Telegram", "AyuGram");
++				: tr::lng_open_from_tray(tr::now).replace("Telegram", "MyGram");
+ 		});
+ 
+ 		_tray.addAction(
+@@ -153,7 +153,7 @@ void Tray::rebuildMenu() {
+ 	auto quitText = _textUpdates.events(
+ 	) | rpl::map([=]
+ 	{
+-		return tr::lng_quit_from_tray(tr::now).replace("Telegram", "AyuGram");
++		return tr::lng_quit_from_tray(tr::now).replace("Telegram", "MyGram");
+ 	});
+ 	_tray.addAction(std::move(quitText), [] { Core::Quit(); });
+ 
+diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
+index 999c2b7..9dd4a20 100644
+--- a/Telegram/SourceFiles/window/main_window.cpp
++++ b/Telegram/SourceFiles/window/main_window.cpp
+@@ -921,7 +921,7 @@ void MainWindow::updateTitle() {
+ 		: Dialogs::Key();
+ 	const auto thread = key ? key.thread() : nullptr;
+ 	if (!thread) {
+-		setTitle((user.isEmpty() ? u"AyuGram"_q : user) + added + suffix);
++		setTitle((user.isEmpty() ? u"MyGram"_q : user) + added + suffix);
+ 		return;
+ 	}
+ 	const auto history = thread->owningHistory();
+diff --git a/Telegram/SourceFiles/window/notifications_manager_default.cpp b/Telegram/SourceFiles/window/notifications_manager_default.cpp
+index b1e6887..dfc49da 100644
+--- a/Telegram/SourceFiles/window/notifications_manager_default.cpp
++++ b/Telegram/SourceFiles/window/notifications_manager_default.cpp
+@@ -1025,7 +1025,7 @@ void Notification::updateNotifyDisplay() {
+ 				: TextWithEntities{ name };
+ 		};
+ 		auto title = options.hideNameAndPhoto
+-			? TextWithEntities{ u"AyuGram Desktop"_q }
++			? TextWithEntities{ u"MyGram Desktop"_q }
+ 			: reminder
+ 			? tr::lng_notification_reminder(tr::now, tr::marked)
+ 			: topicWithChat();
+diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
+index 642947a..e602ba8 100644
+--- a/Telegram/SourceFiles/window/window_main_menu.cpp
++++ b/Telegram/SourceFiles/window/window_main_menu.cpp
+@@ -392,8 +392,8 @@ MainMenu::MainMenu(
+ 	parentResized();
+ 
+ 	_telegram->setMarkedText(tr::link(
+-		u"AyuGram Desktop"_q,
+-		u"https://ayugram.one"_q));
++		u"MyGram Desktop"_q,
++		u"https://github.com/yournick/MyGram"_q));
+ 	_telegram->setLinksTrusted();
+ 	// The canary version is too long for the "Version {version}" form.
+ 	_version->setMarkedText(
