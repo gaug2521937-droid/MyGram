@@ -13,3 +13,14 @@
 - D11 iOS-подпись: неподписанная .ipa (fake-codesigning из репозитория); пользователь подписывает её сам через Sideloadly/AltStore.
 - D12 Лицензия iOS: Telegram-iOS распространяется под GPL-2.0 (не 3.0); MyGram-iOS наследует GPL-2.0-or-later. Это соблюдение лицензии, не отступление.
 - D13 Доступ: GitHub-коннектора в Arena нет → работаю через GitHub REST API и git с fine-grained PAT пользователя; токен хранится только в /tmp сессии, в репозиторий и workspace не пишется.
+- D14 Токен оказался classic PAT (все scope), а не fine-grained; использую только для форков, пуша, секретов и запуска Actions; хранится только в /tmp сессии.
+- D15 Нет секретов TG_API_ID/TG_API_HASH → workflow не падает сразу, а компилирует всё и сохраняет кэш («no-keys»), но .exe/.ipa не публикует; после добавления секретов перезапуск идёт по тёплому кэшу.
+- D16 Windows-консоль раннера в cp1252 → PYTHONUTF8=1 и PYTHONIOENCODING=utf-8 в workflow плюс reconfigure stdout в rebrand.py (падение на русском print).
+- D17 iOS-подпись: штатные fake-профили Swiftgram истекли 30.10.2026 и привязаны к чужому bundle/team → перевыпустил 9 фиктивных профилей (bundle org.mygram.MyGram, team MYGRAMFAKE, до 2036) в mygram/codesigning; сертификат — тот же self-signed из fake-codesigning. Make.py их принимает (проверено copy_profiles_from_directory: 9/9, aps=production).
+- D18 iOS-ребрендинг как в PC: скрипт mygram/rebrand.py применяется в CI (форк остаётся близким к upstream). Цели Bazel/модули (Swiftgram, SG*) не переименовываю — только видимые строки, CFBundleName/DisplayName, InfoPlist.strings, SGLocalizable, иконку; .ipa переименовывается в MyGram.ipa на упаковке.
+- D19 Swiftgram скачивает строки с GitHub во время работы → в LocalizationManager загруженные строки проходят замену Swiftgram→MyGram, а не подменяется URL.
+- D20 Иконка iOS: непрозрачный 1024 PNG (iOS 15–25) + глиф SVG и градиент в Icon Composer (Swiftgram.icon, iOS 26+). Альтернативные иконки Swiftgram оставлены как выбор пользователя.
+- D21 Bazel-кэш iOS: --cacheDir → actions/cache (restore по префиксу, save с always() даже при таймауте), обрезка до 8.5 ГБ по atime; шаг сборки 290 мин, затем автоперезапуск (до 6 попыток).
+- D22 Номер сборки iOS: build_number_offset + 50000 + run_number (полная история git с сабмодулями слишком тяжела для fetch-depth 0).
+- D23 MSYS2 удалил пакеты mingw-w64-x86_64-* → backport upstream-коммита tdesktop b244f1b346 «Update msys2 and use ucrt versions of packages» в prepare.py (без других изменений).
+- D24 Workflow Windows: падение «Libraries» раньше 250 мин считается настоящей ошибкой (reason=libs-error) — без автоперезапуска; перезапуск только при упоре в лимит времени.

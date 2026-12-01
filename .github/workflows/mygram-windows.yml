@@ -184,7 +184,11 @@ jobs:
         run: |
           ELAPSED=$(( ( $(date +%s) - JOB_START ) / 60 ))
           echo "Прошло минут: $ELAPSED"
-          if [ "${{ steps.libs.outcome }}" != "success" ]; then
+          if [ "${{ steps.libs.outcome }}" != "success" ] && [ $ELAPSED -lt 250 ]; then
+            # Упало раньше лимита времени — это настоящая ошибка, перезапуск не поможет.
+            echo "build=no"  >> $GITHUB_OUTPUT
+            echo "reason=libs-error" >> $GITHUB_OUTPUT
+          elif [ "${{ steps.libs.outcome }}" != "success" ]; then
             echo "build=no"  >> $GITHUB_OUTPUT
             echo "reason=libs-partial" >> $GITHUB_OUTPUT
           elif [ "${{ steps.keys.outputs.ok }}" != "yes" ]; then
@@ -260,6 +264,11 @@ jobs:
           if [ "${{ steps.decide.outputs.reason }}" = "no-keys" ]; then
             echo "## 🔑 Библиотеки готовы и закэшированы, нужны ключи" >> $GITHUB_STEP_SUMMARY
             echo "Добавьте секреты TG_API_ID и TG_API_HASH (свои, с my.telegram.org) и запустите workflow снова — сборка займёт ~2-3 ч." >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+          if [ "${{ steps.decide.outputs.reason }}" = "libs-error" ]; then
+            echo "## ❌ Ошибка сборки библиотек" >> $GITHUB_STEP_SUMMARY
+            echo "Шаг «Libraries» упал раньше лимита времени — смотрите его лог. Автоперезапуск не выполняется." >> $GITHUB_STEP_SUMMARY
             exit 1
           fi
           if [ "${{ steps.decide.outputs.reason }}" = "libs-partial" ]; then
