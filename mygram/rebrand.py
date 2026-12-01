@@ -21,6 +21,12 @@ import re
 import shutil
 import sys
 
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..'))
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = 'Telegram/SourceFiles/'
